@@ -9,11 +9,16 @@ from routes.company import company_bp
 from routes.auth import auth_bp
 from routes.staff import staff_bp
 from routes.profile import profile_bp
+from routes.dify import dify_bp
 load_dotenv()
 
 
 app = Flask(__name__)
-app.secret_key = os.getenv('SECRET_KEY', 'dev-secret-key')
+app.config['MAX_CONTENT_LENGTH'] = 32 * 1024
+secret_key = os.getenv('SECRET_KEY')
+if os.getenv('FLASK_ENV') == 'production' and (not secret_key or secret_key == 'dev-secret-key'):
+    raise RuntimeError('Production requires a strong SECRET_KEY environment variable.')
+app.secret_key = secret_key or 'dev-secret-key'
 
 
 # セッションクッキーをクロスサイトで送れるようにする
@@ -44,6 +49,7 @@ app.register_blueprint(company_bp)
 app.register_blueprint(auth_bp)
 app.register_blueprint(staff_bp)
 app.register_blueprint(profile_bp)
+app.register_blueprint(dify_bp)
 @app.route('/')
 def health():
     """疎通確認用"""
